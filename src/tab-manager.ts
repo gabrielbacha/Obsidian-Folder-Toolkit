@@ -135,6 +135,11 @@ export class TabManager {
 	}
 
 	private findHeader(leaf: WorkspaceLeaf, indexes: Map<Element, Map<Element, HTMLElement>>): HTMLElement | null {
+		// Each leaf keeps a reference to its own tab header. It is not in the public typings, so check its shape and
+		// fall back to pairing by position. Position pairing is wrong after a tab is dragged: Obsidian reorders the
+		// headers but leaves the leaf containers where they were.
+		const own = (leaf as WorkspaceLeaf & { tabHeaderEl?: unknown }).tabHeaderEl;
+		if (isTabHeader(own)) return own;
 		const leafElement = leaf.view.containerEl.closest('.workspace-leaf');
 		const tabsElement = leafElement?.closest('.workspace-tabs');
 		if (!leafElement || !tabsElement) return null;
@@ -154,4 +159,10 @@ export class TabManager {
 		for (const className of TAB_CLASSES) syncClass(header, className, false);
 		for (const property of TAB_PROPERTIES) syncStyle(header.style, property, null);
 	}
+}
+
+function isTabHeader(value: unknown): value is HTMLElement {
+	// Popout windows have their own HTMLElement, so test the shape instead of using instanceof.
+	const element = value as HTMLElement | null | undefined;
+	return typeof element?.classList?.contains === 'function' && element.classList.contains('workspace-tab-header');
 }

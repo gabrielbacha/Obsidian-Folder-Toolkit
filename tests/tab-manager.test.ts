@@ -137,6 +137,26 @@ describe('open note tabs', () => {
 		workspace.remove();
 	});
 
+	it('follows a tab to its own header after the tab is dragged to a new position', () => {
+		const workspace = document.createElement('div');
+		const tabs = document.createElement('div');
+		tabs.className = 'workspace-tabs';
+		const headers = [0, 1, 2].map(() => { const header = document.createElement('div'); header.className = 'workspace-tab-header'; return header; });
+		const contents = [0, 1, 2].map(() => document.createElement('div'));
+		const leafElements = contents.map((content) => { const element = document.createElement('div'); element.className = 'workspace-leaf'; element.append(content); return element; });
+		// The first tab was dragged to the end: headers are reordered, leaf containers are not.
+		tabs.append(headers[1], headers[2], headers[0], ...leafElements);
+		workspace.append(tabs);
+		const paths = ['A/note.md', 'Other/one.md', 'Other/two.md'];
+		const leaves = paths.map((path, index) => Object.assign(createLeaf(contents[index], path), { tabHeaderEl: headers[index] }));
+		const app = {
+			workspace: { containerEl: workspace, iterateAllLeaves: (callback: (leaf: WorkspaceLeaf) => unknown) => leaves.forEach(callback) },
+		} as unknown as App;
+		new TabManager(app, () => settings('border')).reconcile();
+		expect(headers.map((header) => header.classList.contains('ft-tab-has-text'))).toEqual([true, false, false]);
+		expect([...tabs.querySelectorAll('.workspace-tab-header')].map((header) => header.classList.contains('ft-tab-has-text'))).toEqual([false, false, true]);
+	});
+
 	it('applies background and border together in both mode', () => {
 		const workspace = document.createElement('div');
 		const tabs = document.createElement('div');
