@@ -116,26 +116,27 @@ npm run check
 
 Folder Toolkit is MIT licensed. Its independently implemented feature set was inspired by the MIT-licensed File Color and File Hider community plugins.
 
----
-
-<div align="center">
-  <h3>Made by <a href="https://mindfulapps.xyz/?utm_source=obsidian_community&amp;utm_medium=referral&amp;utm_campaign=obsidian_assets&amp;utm_content=folder_toolkit_readme_footer">Mindful Apps</a></h3>
-  <p>
-    <a href="https://mindfulapps.xyz/folder-toolkit/?utm_source=obsidian_community&amp;utm_medium=referral&amp;utm_campaign=obsidian_assets&amp;utm_content=folder_toolkit_readme_footer"><strong>Plugin page</strong></a>
-    &nbsp;·&nbsp;
-    <a href="https://mindfulapps.xyz/obsidian/?utm_source=obsidian_community&amp;utm_medium=referral&amp;utm_campaign=obsidian_assets&amp;utm_content=folder_toolkit_readme_footer"><strong>More Obsidian plugins</strong></a>
-    &nbsp;·&nbsp;
-    <a href="https://www.gabrielbacha.com/?utm_source=obsidian_community&amp;utm_medium=referral&amp;utm_campaign=obsidian_assets&amp;utm_content=folder_toolkit_readme_footer"><strong>Gabriel Bacha's website</strong></a>
-    &nbsp;·&nbsp;
-    <a href="https://github.com/gabrielbacha/Obsidian-Folder-Toolkit/issues/new?template=feature_request.yml"><strong>Request a feature</strong></a>
-  </p>
-</div>
-
 ## Settings safety and verification
 
 Settings saves use the public `DataAdapter.process` operation. Each save captures its request, merges only the changed known fields, preserves unknown data, and rejects a conflicting edit. A missing settings file is created through a staged candidate and create-only `DataAdapter.copy`. A recovery request is kept after a failure or migration; it contains the original bytes and intended change and is never replayed automatically. A future schema stays read-only. Cross-vault rule moves save and verify the destination before conditionally removing matching source rules; existing destination rules win, and partial moves keep a recovery intent.
 
 Run `npm run check` for units, the root bundle, lint and release identity. The optional native check is `node tests/obsidian-runtime.mjs`, with `OBSIDIAN_EXECUTABLE` and, if needed, `OBSIDIAN_ASAR` set to installed code assets. It creates a new profile and vault, proves their binding and artifact hashes before UI actions, and removes its fixture only after its owned processes stop. Native results cover the reported Obsidian/macOS version; they do not establish physical mobile or arbitrary theme behavior.
 
-
 Appearance strength defaults have one owner: `src/appearance-tokens.json`. Editor controls import that module. The build generates the matching custom-property header in the required root `styles.css`; the stylesheet body stays authored in that file. Development watch also watches the stylesheet, and unchanged generated headers are not rewritten. Preview and explorer selectors consume those same properties.
+
+---
+
+<div align="center">
+  <h3>Made by <a href="https://www.gabrielbacha.com/?utm_source=obsidian_community&amp;utm_medium=referral&amp;utm_campaign=obsidian_assets&amp;utm_content=folder_toolkit_readme_footer">Gabriel Bacha</a> at <a href="https://mindfulapps.xyz/?utm_source=obsidian_community&amp;utm_medium=referral&amp;utm_campaign=obsidian_assets&amp;utm_content=folder_toolkit_readme_footer">Mindful Apps</a></h3>
+  <p>
+    <a href="https://mindfulapps.xyz/folder-toolkit/?utm_source=obsidian_community&amp;utm_medium=referral&amp;utm_campaign=obsidian_assets&amp;utm_content=folder_toolkit_readme_footer"><strong>Plugin page</strong></a>
+    &nbsp;·&nbsp;
+    <a href="https://community.obsidian.md/plugins/folder-toolkit"><strong>Obsidian Community</strong></a>
+    &nbsp;·&nbsp;
+    <a href="https://basestudio.dev/?utm_source=obsidian_community&amp;utm_medium=referral&amp;utm_campaign=obsidian_assets&amp;utm_content=folder_toolkit_readme_footer"><strong>BaseStudio</strong></a>
+    &nbsp;·&nbsp;
+    <a href="https://mindfulapps.xyz/obsidian/?utm_source=obsidian_community&amp;utm_medium=referral&amp;utm_campaign=obsidian_assets&amp;utm_content=folder_toolkit_readme_footer"><strong>More Obsidian plugins</strong></a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/gabrielbacha/Obsidian-Folder-Toolkit/issues/new?template=feature_request.yml"><strong>Request a feature</strong></a>
+  </p>
+</div>
