@@ -21,8 +21,6 @@ Folder Toolkit makes Obsidian's file explorer easier to scan and temporarily sim
 
 ![Folder Toolkit file explorer styling with cascading colors, subtree borders, and shading](Screenshot1.png)
 
-**Typography inheritance:** the text editor shows the effective Bold and Strikethrough values and their source. Changing either creates an explicit typography override. **Use inherited typography** removes that override while keeping the direct text color and other effects. Existing settings retain their prior appearance when migrated to schema 7. The new inheritance state is versioned so clients that support future-schema refusal cannot silently reinterpret it.
-
 ## Features
 
 - Independent text, background, and border colors for folders and notes
@@ -120,11 +118,26 @@ Folder Toolkit is MIT licensed. Its independently implemented feature set was in
 
 ## Settings safety and verification
 
+**Typography inheritance and schema 7:** the text editor shows the effective Bold and Strikethrough values and their source. Changing either creates an explicit typography override. **Use inherited typography** removes that override while keeping the direct text color and other effects. Existing settings retain their prior appearance when migrated to schema 7. The new inheritance state is versioned so clients that support future-schema refusal cannot silently reinterpret it.
+
 Settings saves use the public `DataAdapter.process` operation. Each save captures its request, merges only the changed known fields, preserves unknown data, and rejects a conflicting edit. A missing settings file is created through a staged candidate and create-only `DataAdapter.copy`. A recovery request is kept after a failure or migration; it contains the original bytes and intended change and is never replayed automatically. A future schema stays read-only. Cross-vault rule moves save and verify the destination before conditionally removing matching source rules; existing destination rules win, and partial moves keep a recovery intent.
 
 Run `npm run check` for units, the root bundle, lint and release identity. The optional native check is `node tests/obsidian-runtime.mjs`, with `OBSIDIAN_EXECUTABLE` and, if needed, `OBSIDIAN_ASAR` set to installed code assets. It creates a new profile and vault, proves their binding and artifact hashes before UI actions, and removes its fixture only after its owned processes stop. Native results cover the reported Obsidian/macOS version; they do not establish physical mobile or arbitrary theme behavior.
 
 Appearance strength defaults have one owner: `src/appearance-tokens.json`. Editor controls import that module. The build generates the matching custom-property header in the required root `styles.css`; the stylesheet body stays authored in that file. Development watch also watches the stylesheet, and unchanged generated headers are not rewritten. Preview and explorer selectors consume those same properties.
+
+## More Obsidian tools by Gabriel Bacha
+
+- **[Better Search](https://mindfulapps.xyz/better-search/?utm_source=obsidian_community&utm_medium=referral&utm_campaign=obsidian_assets&utm_content=folder_toolkit_readme_crosslink)** — VS Code-style typo-tolerant fuzzy search with grouped matches and live preview.
+- **[Bases Visuals](https://mindfulapps.xyz/bases-visuals/?utm_source=obsidian_community&utm_medium=referral&utm_campaign=obsidian_assets&utm_content=folder_toolkit_readme_crosslink)** — Notion-style pill colors, conditional formatting, and reusable layouts for Obsidian Bases.
+- **[Prose Toolkit](https://mindfulapps.xyz/prose-toolkit/?utm_source=obsidian_community&utm_medium=referral&utm_campaign=obsidian_assets&utm_content=folder_toolkit_readme_crosslink)** — Sentence-level navigation, formatting, and Markdown highlight extraction.
+- **[Section Variants](https://mindfulapps.xyz/section-variants/?utm_source=obsidian_community&utm_medium=referral&utm_campaign=obsidian_assets&utm_content=folder_toolkit_readme_crosslink)** — Switch and compare parallel versions of Markdown sections inside one note.
+- **[Run in Background](https://mindfulapps.xyz/run-in-background/?utm_source=obsidian_community&utm_medium=referral&utm_campaign=obsidian_assets&utm_content=folder_toolkit_readme_crosslink)** — Keep desktop Obsidian vaults in the background or system tray so Sync continues.
+- **[Trash Explorer for Sync](https://mindfulapps.xyz/trash-explorer-for-sync/?utm_source=obsidian_community&utm_medium=referral&utm_campaign=obsidian_assets&utm_content=folder_toolkit_readme_crosslink)** — Search, filter, preview, and restore files deleted through Obsidian Sync.
+- **[Lucy Theme](https://mindfulapps.xyz/lucy/?utm_source=obsidian_community&utm_medium=referral&utm_campaign=obsidian_assets&utm_content=folder_toolkit_readme_crosslink)** — Clean, Notion-inspired writing theme for Obsidian, Typora, and Zed.
+- **[BaseStudio](https://basestudio.dev/?utm_source=obsidian_community&utm_medium=referral&utm_campaign=obsidian_assets&utm_content=folder_toolkit_readme_crosslink)** — Local database app (tables, boards, calendars, timelines, CLI & MCP) built on Obsidian Bases and plain Markdown.
+
+> **Settings links disclosure:** This plugin's Settings tab includes static links to Gabriel Bacha's other Obsidian tools, BaseStudio, and GitHub. No network requests, remote ads, or telemetry are used.
 
 ---
 

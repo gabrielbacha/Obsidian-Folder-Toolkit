@@ -11,7 +11,16 @@ import { buildSampleRow, conditionalSampleName, samplePath, styleConditionalSamp
 import { ManagedPathIndex } from '../managed-path-index';
 import { containingPathIndex } from '../path-utils';
 import { replaceOwnedRoot } from './dom-lifecycle';
-import { ABOUT_AND_FEEDBACK, BUG_REPORT_URL, FEATURE_REQUEST_URL, MORE_PLUGINS_URL, WEBSITE_URL } from '../external-links';
+import {
+	ABOUT_AND_FEEDBACK,
+	BUG_REPORT_URL,
+	COMPANION_TOOLS,
+	FEATURE_REQUEST_URL,
+	GITHUB_REPO_URL,
+	MORE_PLUGINS_URL,
+	STAR_ON_GITHUB_LABEL,
+	WEBSITE_URL,
+} from '../external-links';
 
 const PRESET_SAMPLE_NAME = 'Example folder';
 
@@ -223,18 +232,28 @@ export class FolderToolkitSettingTab extends PluginSettingTab {
 			type: 'group',
 			heading: ABOUT_AND_FEEDBACK.heading,
 			cls: 'ft-about',
-			items: [{
-				name: `${ABOUT_AND_FEEDBACK.name} ${this.toolkit.manifest.version}`,
-				desc: ABOUT_AND_FEEDBACK.description,
-				aliases: ['feedback', 'bug', 'feature request', 'website', 'mindful apps'],
-				render: (setting) => {
-					const link = (icon: string, label: string, url: string) => setting.addExtraButton((button) => button.setIcon(icon).setTooltip(label).onClick(() => openExternalLink(url)));
-					link('bug', ABOUT_AND_FEEDBACK.bugReportLabel, BUG_REPORT_URL);
-					link('lightbulb', ABOUT_AND_FEEDBACK.featureRequestLabel, FEATURE_REQUEST_URL);
-					link('puzzle', ABOUT_AND_FEEDBACK.morePluginsLabel, MORE_PLUGINS_URL);
-					link('globe', ABOUT_AND_FEEDBACK.websiteLabel, WEBSITE_URL);
+			items: [
+				{
+					name: `${ABOUT_AND_FEEDBACK.name} ${this.toolkit.manifest.version}`,
+					desc: ABOUT_AND_FEEDBACK.description,
+					aliases: ['feedback', 'bug', 'feature request', 'website', 'mindful apps', 'github'],
+					render: (setting) => {
+						const link = (icon: string, label: string, url: string) => setting.addExtraButton((button) => button.setIcon(icon).setTooltip(label).onClick(() => openExternalLink(url)));
+						link('bug', ABOUT_AND_FEEDBACK.bugReportLabel, BUG_REPORT_URL);
+						link('lightbulb', ABOUT_AND_FEEDBACK.featureRequestLabel, FEATURE_REQUEST_URL);
+						link('star', STAR_ON_GITHUB_LABEL, GITHUB_REPO_URL);
+						link('puzzle', ABOUT_AND_FEEDBACK.morePluginsLabel, MORE_PLUGINS_URL);
+						link('globe', ABOUT_AND_FEEDBACK.websiteLabel, WEBSITE_URL);
+					},
 				},
-			}],
+				...COMPANION_TOOLS.map((tool) => ({
+					name: tool.name,
+					desc: tool.description,
+					render: (setting: Setting) => {
+						setting.addButton((button) => button.setButtonText(tool.label).onClick(() => openExternalLink(tool.url)));
+					},
+				})),
+			],
 		};
 	}
 
