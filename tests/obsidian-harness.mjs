@@ -37,7 +37,7 @@ export async function launchObsidian({ files, app = {}, extraPlugins = [], plugi
 	}
 	if (process.env.OBSIDIAN_ASAR) await copyFile(process.env.OBSIDIAN_ASAR, path.join(profile, path.basename(process.env.OBSIDIAN_ASAR)));
 	await writeFile(path.join(profile, 'obsidian.json'), JSON.stringify({ updateDisabled: true, vaults: { '0123456789abcdef': { path: vault, ts: Date.now(), open: true } } }));
-	await writeFile(path.join(vault, '.obsidian/window.app.json'), JSON.stringify({ livePreview: true, ...app }));
+	await writeFile(path.join(vault, '.obsidian/app.json'), JSON.stringify({ livePreview: true, ...app }));
 	const pluginIds = ['folder-toolkit'];
 	for (const source of extraPlugins) {
 		const manifest = JSON.parse(await readFile(path.join(source, 'manifest.json'), 'utf8'));
@@ -135,9 +135,12 @@ export async function launchObsidian({ files, app = {}, extraPlugins = [], plugi
 		await trust.click();
 		await page.waitForFunction(() => window.app?.workspace?.layoutReady, undefined, { timeout: 20000 });
 		await page.evaluate(async ids => {
-			await window.app.plugins.setEnable(true);
+			// The trust button already enables community plugins; enabling again
+			// would load every plugin a second time (each menu item would show twice).
+			if (!window.app.plugins.isEnabled()) await window.app.plugins.setEnable(true);
 			for (const id of ids) if (!window.app.plugins.enabledPlugins.has(id)) await window.app.plugins.enablePlugin(id);
 		}, pluginIds);
+		await page.waitForFunction(ids => ids.every(id => window.app.plugins.getPlugin(id)?._loaded), pluginIds, { timeout: 20000 });
 		const loaded = await page.evaluate(async pluginFolder => {
 			const instance = window.app.plugins.getPlugin('folder-toolkit');
 			const directory = window.app.plugins.manifests['folder-toolkit']?.dir;

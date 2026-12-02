@@ -17,6 +17,10 @@ Folder Toolkit makes Obsidian's file explorer easier to scan and temporarily sim
   </p>
 </div>
 
+## Demo
+
+![Folder Toolkit: a file explorer with colored folders and subtree rails; the appearance editor gives 03 Reading an orange background that reaches its subfolders; Focus this folder shows only 01 Projects in the explorer; Exit folder focus brings the whole vault back](demo.gif)
+
 ## Screenshots
 
 ![Folder Toolkit file explorer styling with cascading colors, subtree borders, and shading](Screenshot1.png)

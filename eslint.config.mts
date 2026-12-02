@@ -4,7 +4,7 @@ import globals from "globals";
 import obsidianmd from "eslint-plugin-obsidianmd";
 
 export default defineConfig([
-	{ ignores: ["main.js", "coverage/", "node_modules/", "eslint.config.mts"] },
+	{ ignores: ["main.js", "coverage/", "node_modules/", "eslint.config.mts", "tools/**"] },
 	...obsidianmd.configs.recommended,
 	{
 		files: ["**/*.ts"],
@@ -30,6 +30,12 @@ export default defineConfig([
 		// Node fixture scripts own a deliberately fixed configDir and do not run in a popout window.
 		files: ["tests/**/*.mjs"],
 		rules: { "obsidianmd/hardcoded-config-path": "off", "obsidianmd/prefer-window-timers": "off" },
+	},
+	{
+		// A copy of BaseStudio's recorder, kept as it is there (see its header).
+		files: ["tests/screencast.mjs"],
+		linterOptions: { reportUnusedDisableDirectives: "off" },
+		rules: { "eslint-comments/disable-enable-pair": "off", "obsidianmd/no-global-this": "off" },
 	},
 	{ files: ["vitest.config.ts"], rules: { "obsidianmd/no-nodejs-modules": "off" } },
 	{ files: ["tests/**/*.ts"], rules: { "obsidianmd/prefer-create-el": "off" } },
