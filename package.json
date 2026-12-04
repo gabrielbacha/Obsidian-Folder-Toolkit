@@ -12,6 +12,7 @@
 		"validate": "node validate-release.mjs",
 		"check": "npm run test && npm run build && npm run lint && npm run validate",
 		"demo-clip": "node tests/demo-clip.mjs",
+		"reddit-clip": "node tests/reddit-clip.mjs",
 		"version": "node version-bump.mjs && git add manifest.json versions.json"
 	},
 	"keywords": [

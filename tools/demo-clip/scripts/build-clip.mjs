@@ -1,15 +1,47 @@
 /**
- * Write the Folder Toolkit demo clip from the recording: `index.html`, `compositions/captions.html`
- * and `compositions/end.html`. The captions land at the marks the recorder wrote
- * (`assets/clips/explorer.json`, from `npm run demo-clip` in the repo root), so a new recording
- * needs only a new build.
+ * Write a Folder Toolkit demo clip from its recording. The captions land at the marks the recorder
+ * wrote, so a new recording needs only a new build.
  *
- * Run: node scripts/build-clip.mjs
+ * - `node scripts/build-clip.mjs` (README clip): `index.html` and `compositions/captions.html` from
+ *   `assets/clips/explorer.json` (`npm run demo-clip` in the repo root).
+ * - `node scripts/build-clip.mjs reddit` (r/ObsidianMD launch clip): `index-reddit.html` and
+ *   `compositions/captions-reddit.html` from `assets/clips/reddit.json` (`npm run reddit-clip`);
+ *   render it with `-c index-reddit.html`.
+ *
+ * Both share `compositions/end.html`.
  */
 import { readFile, writeFile } from "node:fs/promises";
 
 const here = new URL("..", import.meta.url);
-const { marks: M } = JSON.parse(await readFile(new URL("assets/clips/explorer.json", here), "utf8"));
+const VARIANT = process.argv[2] ?? "readme";
+const VARIANTS = {
+  readme: {
+    clip: "explorer",
+    index: "index.html",
+    captionsFile: "captions.html",
+    captions: (M, last) => [
+      { id: "c1", from: 0, to: M.edit, main: "Folder Toolkit for Obsidian", sub: "Colored folders, rails and boxes in the file explorer", subAt: 0.5 },
+      { id: "c2", from: M.edit, to: M.focus, main: "Give any folder a color", sub: "Pick a swatch, include descendants, save", subAt: M.pick },
+      { id: "c3", from: M.focus, to: M.exit, main: "Focus one folder", sub: "The explorer shows only “01 Projects”", subAt: M.focused },
+      { id: "c4", from: M.exit, to: last, main: "Exit folder focus", sub: "The whole vault is back", subAt: M.restored },
+    ],
+  },
+  reddit: {
+    clip: "reddit",
+    index: "index-reddit.html",
+    captionsFile: "captions-reddit.html",
+    captions: (M, last) => [
+      { id: "c1", from: 0, to: M.focus, main: "Folder Toolkit for Obsidian", sub: "Focus, hide and color your file explorer", subAt: 0.5 },
+      { id: "c2", from: M.focus, to: M.exit, main: "Focus one folder", sub: "Everything else leaves the explorer", subAt: M.focused },
+      { id: "c3", from: M.exit, to: M.hide, main: "Exit focus", sub: "The whole vault is back", subAt: M.restored },
+      { id: "c4", from: M.hide, to: M.edit, main: "Hide what you never open", sub: "A whole folder, or a single note", subAt: M.hidFolder },
+      { id: "c5", from: M.edit, to: last, main: "Color any folder", sub: "Its subfolders take the color too", subAt: M.saved },
+    ],
+  },
+};
+const V = VARIANTS[VARIANT];
+if (!V) throw new Error(`Unknown variant "${VARIANT}". Use one of: ${Object.keys(VARIANTS).join(", ")}.`);
+const { marks: M } = JSON.parse(await readFile(new URL(`assets/clips/${V.clip}.json`, here), "utf8"));
 
 const BAND = 180; // caption band height; the app fills the 1920 × 900 below it
 const END = 3.2; // end card length
@@ -18,12 +50,7 @@ const TOTAL = +(VIDEO - 0.3 + END).toFixed(3);
 const ACCENT = "#7f6df2"; // Obsidian's default accent, the colour of the editor's Save button
 
 /** Caption groups: a main line, then an optional second line that lands later. */
-const CAPTIONS = [
-  { id: "c1", from: 0, to: M.edit, main: "Folder Toolkit for Obsidian", sub: "Colored folders, rails and boxes in the file explorer", subAt: 0.5 },
-  { id: "c2", from: M.edit, to: M.focus, main: "Give any folder a color", sub: "Pick a swatch, include descendants, save", subAt: M.pick },
-  { id: "c3", from: M.focus, to: M.exit, main: "Focus one folder", sub: "The explorer shows only “01 Projects”", subAt: M.focused },
-  { id: "c4", from: M.exit, to: VIDEO - 0.3, main: "Exit folder focus", sub: "The whole vault is back", subAt: M.restored },
-];
+const CAPTIONS = V.captions(M, VIDEO - 0.3);
 const t = (n) => +n.toFixed(3);
 
 const FONT = `@font-face {
@@ -89,11 +116,11 @@ const index = `<!doctype html>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="${TOTAL}" data-width="1920" data-height="1080">
-      <!-- The real Obsidian recording (tests/demo-clip.mjs), under the caption band. -->
+      <!-- The real Obsidian recording, under the caption band. -->
       <video
         id="rec"
         class="clip"
-        src="assets/clips/explorer.mp4"
+        src="assets/clips/${V.clip}.mp4"
         muted
         playsinline
         data-start="0"
@@ -106,7 +133,7 @@ const index = `<!doctype html>
         id="captions"
         class="clip scene-host"
         data-composition-id="captions"
-        data-composition-src="compositions/captions.html"
+        data-composition-src="compositions/${V.captionsFile}"
         data-start="0"
         data-duration="${t(VIDEO - 0.3)}"
         data-track-index="1"
@@ -277,7 +304,7 @@ const end = `<template>
 </template>
 `;
 
-await writeFile(new URL("index.html", here), index);
-await writeFile(new URL("compositions/captions.html", here), captions);
+await writeFile(new URL(V.index, here), index);
+await writeFile(new URL(`compositions/${V.captionsFile}`, here), captions);
 await writeFile(new URL("compositions/end.html", here), end);
-console.log(`Wrote the clip: ${TOTAL} s (recording ${VIDEO} s + end card).`);
+console.log(`Wrote the ${VARIANT} clip: ${TOTAL} s (recording ${VIDEO} s + end card).`);

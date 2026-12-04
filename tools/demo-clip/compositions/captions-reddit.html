@@ -1,0 +1,89 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Inter Variable";
+      src: url("assets/fonts/inter-latin.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter Variable", "Inter", sans-serif;
+    }
+    #band {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 180px;
+      background: var(--color-band, #161616);
+    }
+    .cap {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .main {
+      font-size: 64px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 76px;
+      color: #f4f4f4;
+      white-space: nowrap;
+    }
+    .sub {
+      font-size: 42px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 52px;
+      color: #c4b9ff;
+      white-space: nowrap;
+    }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+    <div id="band"></div>
+    <div id="c1" class="clip cap" data-start="0" data-duration="1.603" data-track-index="0">
+      <div class="main" id="c1-main" data-var-text="c1-main">Folder Toolkit for Obsidian</div>
+      <div class="sub" id="c1-sub" data-var-text="c1-sub">Focus, hide and color your file explorer</div>
+    </div>
+    <div id="c2" class="clip cap" data-start="1.603" data-duration="3.055" data-track-index="0">
+      <div class="main" id="c2-main" data-var-text="c2-main">Focus one folder</div>
+      <div class="sub" id="c2-sub" data-var-text="c2-sub">Everything else leaves the explorer</div>
+    </div>
+    <div id="c3" class="clip cap" data-start="4.658" data-duration="2.333" data-track-index="0">
+      <div class="main" id="c3-main" data-var-text="c3-main">Exit focus</div>
+      <div class="sub" id="c3-sub" data-var-text="c3-sub">The whole vault is back</div>
+    </div>
+    <div id="c4" class="clip cap" data-start="6.991" data-duration="4.9" data-track-index="0">
+      <div class="main" id="c4-main" data-var-text="c4-main">Hide what you never open</div>
+      <div class="sub" id="c4-sub" data-var-text="c4-sub">A whole folder, or a single note</div>
+    </div>
+    <div id="c5" class="clip cap" data-start="11.891" data-duration="4.952" data-track-index="0">
+      <div class="main" id="c5-main" data-var-text="c5-main">Color any folder</div>
+      <div class="sub" id="c5-sub" data-var-text="c5-sub">Its subfolders take the color too</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#c1-main", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0.05);
+    tl.fromTo("#c1-sub", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0.5);
+    tl.fromTo("#c2-main", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 1.653);
+    tl.fromTo("#c2-sub", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 3.055);
+    tl.fromTo("#c3-main", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 4.708);
+    tl.fromTo("#c3-sub", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 6.09);
+    tl.fromTo("#c4-main", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 7.041);
+    tl.fromTo("#c4-sub", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 8.421);
+    tl.fromTo("#c5-main", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 11.941);
+    tl.fromTo("#c5-sub", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 15.642);
+    window.__timelines["captions"] = tl;
+  </script>
+</template>
