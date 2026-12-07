@@ -1,5 +1,6 @@
 import type { App, WorkspaceLeaf } from 'obsidian';
 import { resolveAppearance } from './appearance-resolver';
+import { adjustForContrast } from './colors';
 import { syncClass, syncStyle } from './dom-sync';
 import type { AppearanceRule, FolderToolkitSettings } from './types';
 
@@ -57,6 +58,22 @@ export function tabAccents(path: string, settings: FolderToolkitSettings): TabAc
 	};
 }
 
+export interface TabTitleColor {
+	light: string | null;
+	dark: string | null;
+	strength: number | null;
+}
+
+/**
+ * The tab title uses the note's text color. Without one, it takes the color the tab shows as its border
+ * or background, made readable on light and dark tab surfaces.
+ */
+export function tabTitleColor(accents: TabAccents, shownAccent: string | null): TabTitleColor {
+	if (accents.text !== null) return { light: accents.text, dark: accents.textDark, strength: accents.textStrength };
+	if (shownAccent === null) return { light: null, dark: null, strength: null };
+	return { light: adjustForContrast(shownAccent, '#FFFFFF'), dark: adjustForContrast(shownAccent, '#1E1E1E'), strength: null };
+}
+
 export class TabManager {
 	private frame: number | null = null;
 	private readonly styledHeaders = new Set<HTMLElement>();
@@ -105,12 +122,14 @@ export class TabManager {
 				const borderStrength = accents.border !== null ? accents.borderStrength : null;
 				const useBorder = borderColor !== null && (style === 'border' || style === 'both');
 
-				syncClass(header, 'ft-tab-has-text', accents.text !== null);
+				const title = tabTitleColor(accents, useBorder ? borderColor : useBackground ? accents.background : null);
+
+				syncClass(header, 'ft-tab-has-text', title.light !== null);
 				syncClass(header, 'ft-tab-background', useBackground);
 				syncClass(header, 'ft-tab-border', useBorder);
-				syncStyle(header.style, '--ft-tab-text', accents.text);
-				syncStyle(header.style, '--ft-tab-text-dark', accents.textDark);
-				syncStyle(header.style, '--ft-tab-text-strength', accents.textStrength === null ? null : `${accents.textStrength}%`);
+				syncStyle(header.style, '--ft-tab-text', title.light);
+				syncStyle(header.style, '--ft-tab-text-dark', title.dark);
+				syncStyle(header.style, '--ft-tab-text-strength', title.strength === null ? null : `${title.strength}%`);
 				syncStyle(header.style, '--ft-tab-background', useBackground ? accents.background : null);
 				syncStyle(header.style, '--ft-tab-border', useBorder ? borderColor : null);
 				syncStyle(header.style, '--ft-tab-border-strength', useBorder && borderStrength !== null ? `${borderStrength}%` : null);

@@ -1,6 +1,7 @@
 import type { App, WorkspaceLeaf } from 'obsidian';
 import { describe, expect, it, vi } from 'vitest';
-import { TabManager, tabAccents, tabVisibility } from '../src/tab-manager';
+import { TabManager, tabAccents, tabTitleColor, tabVisibility } from '../src/tab-manager';
+import { adjustForContrast } from '../src/colors';
 import type { FolderToolkitSettings } from '../src/types';
 
 function settings(mode: 'off' | 'background' | 'border' | 'both'): FolderToolkitSettings {
@@ -86,6 +87,39 @@ describe('open note tabs', () => {
 		expect(tabAccents('B/note.md', current)).toMatchObject({ background: '#3498DB', border: '#E74C3C', borderStrength: 50 });
 	});
 
+	it('colors the tab title with the shown accent when the note has no text color', () => {
+		const none = { text: null, textDark: null, textStrength: null, background: null, backgroundStrength: null, border: null, borderStrength: null };
+		expect(tabTitleColor(none, null)).toEqual({ light: null, dark: null, strength: null });
+		expect(tabTitleColor({ ...none, background: '#3498DB' }, '#3498DB')).toEqual({
+			light: adjustForContrast('#3498DB', '#FFFFFF'), dark: adjustForContrast('#3498DB', '#1E1E1E'), strength: null,
+		});
+		// A pale custom tint is darkened for light themes so the title stays readable.
+		expect(tabTitleColor({ ...none, border: '#F5F5F5' }, '#F5F5F5').light).not.toBe('#F5F5F5');
+		// The note's own text color wins.
+		expect(tabTitleColor({ ...none, text: '#8E44AD', textDark: '#AA73C2', textStrength: 80, background: '#2C3E50' }, '#2C3E50'))
+			.toEqual({ light: '#8E44AD', dark: '#AA73C2', strength: 80 });
+	});
+
+	it('colors background-only and border-only tab titles, and nothing when tabs are off', () => {
+		for (const [mode, path, accent] of [['background', 'B/note.md', '#3498DB'], ['border', 'B/note.md', '#3498DB']] as const) {
+			const { workspace, header, leaf } = singleTab(path);
+			const app = { workspace: { containerEl: workspace, iterateAllLeaves: (callback: (item: WorkspaceLeaf) => unknown) => callback(leaf) } } as unknown as App;
+			new TabManager(app, () => settings(mode)).reconcile();
+			expect(header.classList.contains('ft-tab-has-text')).toBe(true);
+			expect(header.style.getPropertyValue('--ft-tab-text')).toBe(adjustForContrast(accent, '#FFFFFF'));
+			expect(header.style.getPropertyValue('--ft-tab-text-dark')).toBe(adjustForContrast(accent, '#1E1E1E'));
+		}
+		const hidden = settings('both');
+		hidden.appearanceRules.B = { ...hidden.appearanceRules.B, tabs: false };
+		for (const current of [settings('off'), hidden]) {
+			const { workspace, header, leaf } = singleTab('B/note.md');
+			const app = { workspace: { containerEl: workspace, iterateAllLeaves: (callback: (item: WorkspaceLeaf) => unknown) => callback(leaf) } } as unknown as App;
+			new TabManager(app, () => current).reconcile();
+			expect(header.classList.contains('ft-tab-has-text')).toBe(false);
+			expect(header.style.getPropertyValue('--ft-tab-text')).toBe('');
+		}
+	});
+
 	it('retains cascaded tab backgrounds inside shaded direct subfolders', () => {
 		const current = settings('background');
 		current.appearanceRules.B.descendants = { enabled: true, style: 'box', thickness: 'thin', shading: true };
@@ -126,7 +160,9 @@ describe('open note tabs', () => {
 		expect(firstHeader.classList.contains('ft-tab-border')).toBe(false);
 		expect(firstHeader.style.getPropertyValue('--ft-tab-text')).toBe('#12856E');
 		expect(firstHeader.style.getPropertyValue('--ft-tab-text-dark')).toBe('#16A085');
-		expect(secondHeader.classList.contains('ft-tab-has-text')).toBe(false);
+		// No text rule: the title takes the border color.
+		expect(secondHeader.classList.contains('ft-tab-has-text')).toBe(true);
+		expect(secondHeader.style.getPropertyValue('--ft-tab-text')).toBe(adjustForContrast('#3498DB', '#FFFFFF'));
 		expect(secondHeader.classList.contains('ft-tab-border')).toBe(true);
 		expect(secondHeader.style.getPropertyValue('--ft-tab-border')).toBe('#3498DB');
 		manager.stop();
