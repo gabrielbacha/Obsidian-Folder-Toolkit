@@ -40,6 +40,31 @@ describe('workspace refresh events', () => {
 		expect(tabReconcile).toHaveBeenCalledOnce();
 	});
 
+	it('exposes the focused folder and announces every change', async () => {
+		const trigger = vi.fn();
+		const plugin = Object.create(FolderToolkitPlugin.prototype) as FolderToolkitPlugin;
+		Object.assign(plugin, {
+			focusPath: null,
+			app: { workspace: { trigger } },
+			settings: { ...DEFAULT_SETTINGS, appearanceRules: {}, hiddenPaths: [], nestedVaults: false },
+			appearancePreview: new AppearancePreviewStore(),
+			explorer: { reconcileSoon: vi.fn() },
+			tabs: { reconcileSoon: vi.fn() },
+		});
+		expect(plugin.getFocusedFolder()).toBeNull();
+		plugin.focusFolder('Projects/Alpha');
+		expect(plugin.getFocusedFolder()).toBe('Projects/Alpha');
+		expect(trigger).toHaveBeenLastCalledWith('folder-toolkit:focus-change', 'Projects/Alpha');
+		await (plugin as unknown as { handleRename(file: { path: string }, oldPath: string): Promise<void> })
+			.handleRename({ path: 'Work' }, 'Projects');
+		expect(plugin.getFocusedFolder()).toBe('Work/Alpha');
+		expect(trigger).toHaveBeenLastCalledWith('folder-toolkit:focus-change', 'Work/Alpha');
+		plugin.exitFocus(false);
+		expect(plugin.getFocusedFolder()).toBeNull();
+		expect(trigger).toHaveBeenLastCalledWith('folder-toolkit:focus-change', null);
+		expect(trigger).toHaveBeenCalledTimes(3);
+	});
+
 	it('rebuilds the settings tab once after data or vault changes', async () => {
 		vi.useFakeTimers();
 		try {

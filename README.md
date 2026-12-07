@@ -85,6 +85,18 @@ A folder can itself be a vault, for example when one vault holds several others.
 - A nested vault that is open in another window reloads its settings when this vault writes them. This vault reads nested settings again when its window gets focus, or when you run **Reload appearance from nested vaults**.
 - Renaming or moving an item inside a nested vault moves its rules in that vault's settings. Deleting an item leaves the nested settings unchanged. Rules of missing items in a nested vault appear under **Missing items** in that vault's own settings. Obsidian does not update links in the nested vault after a rename made from the outer vault, so rename notes from the vault that owns them.
 
+## For other plugins
+
+Other plugins can read the folder in focus and follow its changes:
+
+```ts
+const toolkit = app.plugins.getPlugin('folder-toolkit') as { getFocusedFolder?: () => string | null } | null;
+const focused = toolkit?.getFocusedFolder?.() ?? null; // a vault path, or null when no folder is focused
+app.workspace.on('folder-toolkit:focus-change', (path: string | null) => { /* ... */ });
+```
+
+Better Search uses this for its **Only the folder focused in Folder Toolkit** search toggle.
+
 ## Performance
 
 Folder Toolkit updates explorer rows and open-note tabs only when their managed classes or colors actually change. Tab updates are driven by Obsidian workspace and vault events rather than observing every DOM mutation in the workspace, keeping typing and large file explorers responsive.

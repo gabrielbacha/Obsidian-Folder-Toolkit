@@ -32,6 +32,9 @@ import { PresetNameModal } from './ui/preset-name-modal';
 
 import { FolderToolkitSettingTab } from './ui/settings-tab';
 
+/** Workspace event fired when the focused folder changes. Part of the public API for other plugins. */
+export const FOCUS_CHANGE_EVENT = 'folder-toolkit:focus-change';
+
 export default class FolderToolkitPlugin extends Plugin {
 	settings!: FolderToolkitSettings;
 	private explorer!: ExplorerManager;
@@ -596,9 +599,22 @@ export default class FolderToolkitPlugin extends Plugin {
 		return findNearestContainingPath(path, this.settings.hiddenPaths);
 	}
 
+	/**
+	 * Public API for other plugins: the folder focused in the file explorer, or null. Changes fire the workspace
+	 * event `folder-toolkit:focus-change` with the new path (or null).
+	 */
+	getFocusedFolder(): string | null {
+		return this.focusPath;
+	}
+
+	private announceFocus(): void {
+		this.app.workspace.trigger(FOCUS_CHANGE_EVENT, this.focusPath);
+	}
+
 	focusFolder(path: string): void {
 		this.focusPath = path;
 		this.explorer.reconcileSoon();
+		this.announceFocus();
 		new Notice(`Focused folder: ${path}. Use “Exit folder focus” to restore the explorer.`);
 	}
 
@@ -606,6 +622,7 @@ export default class FolderToolkitPlugin extends Plugin {
 		if (!this.focusPath) return;
 		this.focusPath = null;
 		this.explorer.reconcileSoon();
+		this.announceFocus();
 		if (showNotice) new Notice('Folder focus cleared.');
 	}
 
@@ -676,7 +693,13 @@ export default class FolderToolkitPlugin extends Plugin {
 			if (nextPath !== path) changed = true;
 			return nextPath;
 		});
-		if (this.focusPath) this.focusPath = replacePathRoot(this.focusPath, oldPath, file.path);
+		if (this.focusPath) {
+			const focusPath = replacePathRoot(this.focusPath, oldPath, file.path);
+			if (focusPath !== this.focusPath) {
+				this.focusPath = focusPath;
+				this.announceFocus();
+			}
+		}
 		if (changed) await this.persist();
 		else {
 			this.explorer.reconcileSoon();
