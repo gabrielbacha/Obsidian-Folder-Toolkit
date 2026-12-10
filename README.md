@@ -105,7 +105,7 @@ Folder Toolkit updates explorer rows and open-note tabs only when their managed 
 
 ### Community plugins
 
-After approval, install **Folder Toolkit** from **Settings → Community plugins → Browse**.
+Install **Folder Toolkit** from **Settings → Community plugins → Browse**.
 
 ### Manual installation
 
